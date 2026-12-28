@@ -161,7 +161,7 @@ function paintJob(j){
   $('jobSteps').replaceChildren();
   roles.forEach((r,i)=>{const b=el('div');b.className='jobstep '+(i<j.results.length?'done':i===j.active&&j.status==='running'?'live':'');b.style.borderTopColor=r.color;b.append(el('b',i<j.results.length?'✓':String(i+1)),el('span',r.title));$('jobSteps').append(b)});
   $('jobBar').style.width=(j.results.length/6*100)+'%';
-  $('jobInfo').textContent=j.error||('Bajarildi '+j.results.length+'/6 · '+j.task);
+  $('jobInfo').textContent=j.error||j.notice||('Bajarildi '+j.results.length+'/6 · '+j.task);
   $('jobReport').replaceChildren();
   if(j.results.length){
     const tabs=el('div');tabs.className='row';const page=el('div');

@@ -69,7 +69,7 @@ function result(id,i){return store().getProperty('RESULT_'+id+'_'+i)||''}
 function getCloudJob(id){
   const j=meta(id),results=[];
   for(let i=0;i<j.count;i++) results.push(result(id,i));
-  return {task:j.task,status:j.status,active:j.count,results:results,error:j.error||'',notified:!!j.notified,pdfSent:!!j.pdfSent,notifyError:j.notifyError||''};
+  return {task:j.task,status:j.status,active:j.count,results:results,error:j.error||'',notice:j.lastNotice||'',notified:!!j.notified,pdfSent:!!j.pdfSent,notifyError:j.notifyError||''};
 }
 function startCloudJob(text,focus){
   if(typeof text!=='string'||!text.trim()||Utilities.newBlob(text).getBytes().length>6000)
@@ -79,7 +79,7 @@ function startCloudJob(text,focus){
   const lock=LockService.getScriptLock();lock.waitLock(10000);
   try{
     const active=store().getProperty('ACTIVE_JOB');
-    if(active && ['queued','running'].includes(meta(active).status)) throw new Error('Avvalgi topshiriq hali bajarilmoqda.');
+    if(active && !meta(active).notified) throw new Error('Avvalgi topshiriq yoki uning PDF hisoboti hali yakunlanmagan.');
     const id=Utilities.getUuid();
     put(id,{task:text.trim(),focus:focus,status:'queued',count:0,created:Date.now(),notified:false});
     store().setProperty('ACTIVE_JOB',id);
@@ -95,11 +95,17 @@ function askGemini(stage,task,previous,p){
   const body={systemInstruction:{parts:[{text:STAGES[stage][1]+' Foydalanuvchi tilida javob bering. Fakt va manbalarni to‘qimang. Berilmagan ma’lumotni noaniq deb belgilang.'}]},
     contents:[{role:'user',parts:[{text:'Topshiriq: '+task+'\nOldingi bosqichlar:\n'+previous}]}],
     generationConfig:{maxOutputTokens:1200}};
-  const r=UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{
-    method:'post',contentType:'application/json',headers:{'x-goog-api-key':p.GEMINI_API_KEY},
-    payload:JSON.stringify(body),muteHttpExceptions:true
-  });
-  if(r.getResponseCode()!==200) throw new Error('Gemini kodi '+r.getResponseCode());
+  let r;
+  try{
+    r=UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{
+      method:'post',contentType:'application/json',headers:{'x-goog-api-key':p.GEMINI_API_KEY},
+      payload:JSON.stringify(body),muteHttpExceptions:true
+    });
+  }catch(_){const e=new Error('Gemini bilan vaqtinchalik aloqa xatosi.');e.retryable=true;throw e}
+  if(r.getResponseCode()!==200){
+    const e=new Error('Gemini kodi '+r.getResponseCode());
+    e.retryable=[429,500,502,503,504].includes(r.getResponseCode());throw e;
+  }
   const d=JSON.parse(r.getContentText()),parts=d.candidates?.[0]?.content?.parts;
   const text=parts?.filter(x=>!x.thought).map(x=>x.text||'').join('').trim();
   if(!text) throw new Error('Gemini matnli javob qaytarmadi.');
@@ -112,7 +118,7 @@ function processCloudJob(id){
   let j;
   try{
     j=meta(id);
-    if(j.status==='done'||j.status==='failed'||(j.status==='running'&&j.lease>Date.now())) return;
+    if(j.status==='done'||j.status==='failed'||j.nextAttempt>Date.now()||(j.status==='running'&&j.lease>Date.now())) return;
     j.status='running';j.lease=Date.now()+7*60*1000;put(id,j);
   }finally{lock.releaseLock()}
   try{
@@ -120,10 +126,14 @@ function processCloudJob(id){
       const previous=Array.from({length:i},(_,k)=>STAGES[k][0]+': '+result(id,k)).join('\n\n');
       const answer=askGemini(i,j.task,previous,p);
       store().setProperty('RESULT_'+id+'_'+i,answer);
-      j.count=i+1;j.lease=Date.now()+7*60*1000;put(id,j);
+      j.count=i+1;j.retries=0;j.nextAttempt=0;j.lastNotice='';j.lease=Date.now()+7*60*1000;put(id,j);
     }
     j.status='done';put(id,j);
   }catch(e){
+    if(e.retryable&&(j.retries||0)<3){
+      j.retries=(j.retries||0)+1;j.status='queued';j.nextAttempt=Date.now()+15000*Math.pow(2,j.retries-1);
+      j.lastNotice='Gemini vaqtincha band. Qayta urinish '+j.retries+'/3.';put(id,j);return;
+    }
     j.status='failed';j.error=String(e.message||'Ish bajarilmadi.').slice(0,250);put(id,j);
   }
   notifyJob(id,p);
