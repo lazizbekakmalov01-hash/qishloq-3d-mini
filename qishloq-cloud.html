@@ -1,45 +1,73 @@
 <!doctype html>
-<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Qishloq 3D</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#14251f;color:#f4eddb;font:15px system-ui,sans-serif}button,textarea,select{font:inherit}button{cursor:pointer;color:inherit;border:1px solid #526957;background:#294437;border-radius:10px;padding:9px 13px}button:hover{background:#385846}button:focus-visible,textarea:focus-visible{outline:2px solid #f4c773;outline-offset:2px}.gold{background:#f0c573;color:#33270f;font-weight:700}.shell{max-width:1700px;margin:auto;padding:12px}.top,.bar,.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.top{justify-content:space-between;margin-bottom:12px}h1,h2,h3,p{margin:0}h1{font-size:25px;letter-spacing:-.04em}.muted{color:#b8c9b9;font-size:13px}.badge{background:#263d30;border:1px solid #49614d;border-radius:20px;padding:5px 10px;font-size:12px}.stage{position:relative;border:1px solid #586d56;border-radius:18px;overflow:hidden;background:#91b297}canvas{display:block;width:100%;height:clamp(360px,69vh,850px);touch-action:none;cursor:grab}.hud{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}.hud>*{pointer-events:auto}.hint{background:#172b24dc;padding:7px 12px;border-radius:18px;font-size:12px}.tools{position:absolute;bottom:10px;right:10px;display:flex;gap:5px}.bar{margin:10px 0;justify-content:space-between}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:8px;margin-top:9px}.card{text-align:left;display:flex;gap:8px;align-items:center;background:#20372c}.swatch{width:12px;height:32px;border-radius:5px;flex:none}.card small{display:block;color:#b5c8b7;font-size:11px}.card b{font-size:14px}dialog{color:#f4eddb;background:#20372c;border:1px solid #5b745f;border-radius:18px;width:min(500px,calc(100% - 24px));max-height:90dvh;padding:18px}dialog::backdrop{background:#09150eb5}.between{display:flex;justify-content:space-between;align-items:center;gap:8px}textarea{display:block;width:100%;min-height:80px;background:#12261c;border:1px solid #526957;color:inherit;border-radius:10px;padding:10px;margin:8px 0}dialog p{margin:8px 0;line-height:1.45}.task{border:1px solid #49614d;border-radius:10px;padding:10px;margin-top:8px;overflow-wrap:anywhere}.task button{padding:5px 8px;font-size:12px}.section{margin-top:18px}.note{margin:12px 0;color:#b8c9b9;font-size:12px}.fade{position:absolute;inset:0;background:#16271f;opacity:0;pointer-events:none;transition:opacity .18s}.fade.on{opacity:1}@media(max-width:600px){.shell{padding:8px}h1{font-size:20px}canvas{height:51vh;min-height:310px}.grid{grid-template-columns:1fr 1fr}.card{padding:8px}.hint{font-size:10px}.tools button{padding:6px 9px}}
-.shell{padding:8px}.top{margin-bottom:7px}h1{font-size:19px}h2{font-size:17px}
-.stage canvas{height:clamp(220px,42vh,420px);min-height:0}.bar{margin:6px 0}
-button{padding:7px 10px}.section{margin-top:10px}.grid{gap:5px;margin-top:6px}
-.card{padding:7px}#mission{padding:8px;margin-bottom:7px}.jobsteps{gap:4px;margin:6px 0}
-.jobstep{padding:4px 2px}.jobstep b{font-size:15px}
-@media(max-width:600px){.stage canvas{height:36vh;min-height:190px}.muted,.note{font-size:11px}.card small{font-size:10px}}
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Qishloq 3D</title><style>
+*{box-sizing:border-box}body{margin:0;background:#14251f;color:#f4eddb;font:14px system-ui,sans-serif}
+button,textarea,input{font:inherit}button{cursor:pointer;color:inherit;border:1px solid #526957;background:#294437;border-radius:9px;padding:7px 10px}
+button:focus-visible,textarea:focus-visible{outline:2px solid #f4c773;outline-offset:2px}
+.gold{background:#f0c573;color:#33270f;font-weight:700}.shell{max-width:1500px;margin:auto;padding:8px}
+.top,.bar,.row,.between{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.top,.between,.bar{justify-content:space-between}
+h1,h2,h3,p{margin:0}h1{font-size:20px}h2{font-size:16px}h3{font-size:15px}
+.stage{position:relative;border:1px solid #586d56;border-radius:15px;overflow:hidden;background:#91b297;margin-top:7px}
+canvas{display:block;width:100%;height:clamp(260px,52vh,620px);touch-action:none;cursor:grab}
+.hud,.tools{position:absolute;display:flex;gap:5px;align-items:center}.hud{top:8px;left:8px;right:8px;justify-content:space-between;pointer-events:none}.hud>*{pointer-events:auto}
+.tools{bottom:8px;right:8px}.hint,.badge{background:#172b24dc;border:1px solid #49614d;padding:5px 9px;border-radius:15px;font-size:11px}
+.bar{margin:7px 0}.panel,dialog{background:#20372c;border:1px solid #49614d;border-radius:13px;padding:10px}
+.panel{margin-top:8px}.muted,small{color:#b8c9b9;font-size:12px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:5px;margin-top:7px}
+.card{text-align:left;display:flex;align-items:center;gap:7px;padding:7px}.swatch{width:9px;height:28px;border-radius:4px;flex:none}
+.card small{display:block}.live{border-color:#f0c573!important;animation:pulse 1s infinite}@keyframes pulse{50%{background:#4b4328}}
+.meter{height:5px;background:#14251f;border-radius:6px;overflow:hidden;margin:7px 0}.meter i{display:block;height:100%;background:#f0c573;transition:width .4s}
+#jobReport pre,dialog pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 system-ui;margin:6px 0}
+details{margin:6px 0}summary{cursor:pointer;color:#f0c573}.fade{position:absolute;inset:0;background:#16271f;opacity:0;pointer-events:none;transition:opacity .18s}.fade.on{opacity:1}
+dialog{color:#f4eddb;width:min(540px,calc(100% - 20px));max-height:90dvh;padding:15px}dialog::backdrop{background:#09150eb5}
+textarea{display:block;width:100%;min-height:95px;background:#12261c;border:1px solid #526957;color:inherit;border-radius:9px;padding:9px;margin:7px 0}
+dialog p{margin:7px 0;line-height:1.45}.usageRow{padding:7px 0;border-bottom:1px solid #49614d}
+@media(max-width:600px){canvas{height:39vh;min-height:210px}.hint{font-size:10px}.grid{grid-template-columns:1fr 1fr}.card{padding:6px}.shell{padding:6px}}
 </style></head><body><main class="shell">
-<header class="top"><div><h1>🏡 Qishloq 3D</h1><p class="muted">Ustaxonalar va ish jarayonlari</p></div><div class="row"><span class="badge" id="total">0 vazifa</span><span class="badge" id="apiBadge">Brauzer · demo</span><button id="tasks">Vazifalar</button></div></header>
-<section id="mission" class="task" aria-live="polite"><div class="between"><h2>Olti bosqichli ish</h2><span id="jobStatus" class="badge">Kutmoqda</span></div><div id="jobSteps" class="jobsteps"></div><div class="meter"><i id="jobBar"></i></div><p id="jobInfo" class="muted">Topshiriqni istalgan ustaxonadan boshlang.</p><div id="jobReport"></div></section>
-<section class="stage"><canvas id="view" aria-label="Aylantiriladigan 3D qishloq"></canvas><div class="hud"><span class="hint" id="hint">Uyni tanlang · surib aylantiring</span><button id="back" class="gold" hidden>← Tashqariga</button></div><div class="tools"><button id="out" aria-label="Uzoqlashtirish">−</button><button id="reset">Markaz</button><button id="in" aria-label="Yaqinlashtirish">+</button></div><div class="fade" id="fade"></div></section>
+<header class="top"><h1>🏡 Qishloq 3D</h1><div class="row"><button id="usage">Sarf</button><button id="history">Tarix</button><button class="gold" id="new">Yangi vazifa</button></div></header>
+<section class="stage"><canvas id="view" aria-label="3D qishloq xaritasi"></canvas><div class="hud"><span class="hint" id="hint">Uyni tanlang · surib aylantiring</span><button id="back" class="gold" hidden>← Tashqariga</button></div><div class="tools"><button id="out" aria-label="Uzoqlashtirish">−</button><button id="reset">Markaz</button><button id="in" aria-label="Yaqinlashtirish">+</button></div><div class="fade" id="fade"></div></section>
 <div class="bar"><div class="row" id="lights"><button data-light="day" class="gold">Kunduz</button><button data-light="dusk">Shom</button><button data-light="night">Kecha</button></div><button id="motion">Ⅱ Animatsiya</button></div>
-<section class="section"><h2>Ustaxonalar</h2><p class="muted">Vazifani tanlang va ichki xonaga kiring.</p><div id="list" class="grid"></div></section>
-<p class="note">Bulutli ishni Telegram botining Qishloq 3D tugmasidan oching. Natijani shu yerda kuzating yoki bot chatida o‘qing.</p>
-</main>
-<dialog id="dialog"><div class="between"><span class="badge" id="kind"></span><button id="close" aria-label="Yopish">×</button></div><h2 id="title" style="margin-top:10px"></h2><div id="content"></div></dialog>
+<section id="mission" class="panel" hidden><div class="between"><h2>Jarayon</h2><span class="badge" id="jobStatus"></span></div><div class="meter"><i id="jobBar"></i></div><p id="jobInfo" class="muted"></p><div id="jobReport"></div></section>
+<section class="panel"><h2>Ustaxonalar</h2><div id="list" class="grid"></div></section>
+</main><dialog id="dialog"><div class="between"><h2 id="title"></h2><button id="close" aria-label="Yopish">×</button></div><div id="content"></div></dialog>
 <script>
 'use strict';
 const roles=[
-{title:'Rejalash',desc:'Maqsadni aniqlaydi va ish rejasini tuzadi.',color:'#4fa99b',x:3,z:3,steps:['Maqsad va reja']},
-{title:'Tadqiqot',desc:'Berilgan ma’lumot va dalillarni tartiblaydi.',color:'#9d87c9',x:13,z:3,steps:['Dalillarni yig‘ish']},
-{title:'Tahlil',desc:'Sabablar, oqibatlar va ehtimoliy yechimlarni tahlil qiladi.',color:'#d28c4e',x:23,z:3,steps:['Tahlil va yechimlar']},
-{title:'Tanqid',desc:'Zaif joylar va noaniqliklarni ko‘rsatadi.',color:'#78a957',x:3,z:13,steps:['Tanqidiy baho']},
-{title:'Tahrir',desc:'Natijani izchil va tushunarli shaklga keltiradi.',color:'#dfb451',x:13,z:13,steps:['Matnni tahrirlash']},
-{title:'Yakuniy xulosa',desc:'Barcha bosqichlarni umumiy hisobotga jamlaydi.',color:'#cf7369',x:23,z:13,steps:['Umumiy hisobot']}
+ {title:'Tadqiqotchi',desc:'Dalillarni ajratadi, manbalarni tekshiradi.',tools:'Matn tahlili, havolalar, ixtiyoriy qidiruv',color:'#4fa99b',x:3,z:3},
+ {title:'Tarjimon va muharrir',desc:'Tarjima qiladi va matnni tahrirlaydi.',tools:'Tarjima, tahrir, matn hisobi',color:'#9d87c9',x:13,z:3},
+ {title:'Til ustozi',desc:'Til va IELTS mashqlarini tayyorlaydi.',tools:'Grammatika, mashqlar, matn tahlili',color:'#d28c4e',x:23,z:3},
+ {title:'Dasturchi',desc:'Kod va hisoblash masalalarini bajaradi.',tools:'Kod, kalkulyator, tushuntirish',color:'#78a957',x:3,z:13},
+ {title:'Tanqidchi',desc:'Natijalarni mezonlar bo‘yicha tekshiradi.',tools:'Baholash, dalillar, hisoblash',color:'#dfb451',x:13,z:13},
+ {title:'Boshqaruvchi',desc:'Reja va yakuniy natijani shakllantiradi.',tools:'Reja, jamlash, hisoblash',color:'#cf7369',x:23,z:13}
 ];
 const $=id=>document.getElementById(id),cv=$('view'),ctx=cv.getContext('2d'),dlg=$('dialog');
-let tasks=[],saved=true;try{let a=JSON.parse(localStorage.getItem('qishloq3d-tasks')||'[]');if(Array.isArray(a))tasks=a.filter(t=>t&&Number.isInteger(t.role)&&roles[t.role]&&typeof t.text==='string')}catch(e){saved=false}
-function save(){try{localStorage.setItem('qishloq3d-tasks',JSON.stringify(tasks))}catch(e){saved=false} $('total').textContent=tasks.length+' vazifa'+(saved?'':' · xotira cheklangan')}
 function el(tag,s){const e=document.createElement(tag);if(s!==undefined)e.textContent=s;return e}
-let inside=-1,selected=0,light='day',moving=true,phase=0,transition=false;
-const working=new Map();
-function openRole(i){selected=i;const r=roles[i];$('kind').textContent='Ustaxona';$('title').textContent=r.title;const box=$('content');box.replaceChildren(el('p',r.desc));
-const enter=el('button',inside===i?'Xonada turish':'Xonaga kirish →');enter.className='gold';enter.onclick=()=>{dlg.close();if(inside!==i)changeRoom(i)};box.append(enter);
-const form=el('form'),label=el('label','Topshiriq'),input=el('textarea');input.required=true;input.maxLength=4000;input.placeholder='Mavzu yoki matnni yozing…';label.append(input);const send=el('button','Yuborish');send.className='gold';form.append(label,send);form.onsubmit=e=>{e.preventDefault();const text=input.value.trim();if(!text)return;const t={id:Date.now()+'-'+Math.random().toString(36).slice(2),role:i,text,status:'working'};tasks.push(t);working.set(t.id,{role:i,start:performance.now()});save();input.value='';dlg.close();if(inside!==i)changeRoom(i);setTimeout(()=>{if(!tasks.includes(t))return;t.status='pending';working.delete(t.id);save()},2600)};box.append(form);if(!dlg.open)dlg.showModal()}
-function showTasks(){$('kind').textContent='Mahalliy daftar';$('title').textContent='Vazifalar';const box=$('content');box.replaceChildren();if(!tasks.length)box.append(el('p','Hozircha vazifa yo‘q.'));tasks.slice().reverse().forEach(t=>{const card=el('div');card.className='task';card.append(el('b',roles[t.role].title),el('p',t.text),el('small',t.status==='working'?'Ishlamoqda…':t.status==='done'?'Tayyor':'Kutmoqda'));if(t.status!=='working'){const d=el('details');d.append(el('summary','Ish rejasi'),el('p',roles[t.role].steps.join(' → ')));card.append(d);const b=el('button',t.status==='done'?'Kutmoqda':'Tayyor');b.onclick=()=>{t.status=t.status==='done'?'pending':'done';save();showTasks()};card.append(b)}const del=el('button','O‘chirish');del.onclick=()=>{if(!confirm('Vazifa o‘chirilsinmi?'))return;tasks=tasks.filter(x=>x!==t);working.delete(t.id);save();showTasks()};card.append(del);box.append(card)});if(!dlg.open)dlg.showModal()}
-tasks.forEach(t=>{if(t.status==='working')t.status='pending'});save();
-roles.forEach((r,i)=>{const b=el('button');b.className='card';const sw=el('span');sw.className='swatch';sw.style.background=r.color;const info=el('span');info.append(el('b',r.title),el('small',r.steps[0]));b.append(sw,info);b.onclick=()=>openRole(i);$('list').append(b)});
-$('close').onclick=()=>dlg.close();$('tasks').onclick=showTasks;
+let inside=-1,selected=-1,light='day',moving=true,phase=0,transition=false;
+const liveRoles=new Set();
+$('close').onclick=()=>dlg.close();
+function dialog(title){$('title').textContent=title;$('content').replaceChildren();if(!dlg.open)dlg.showModal();return $('content')}
+function cloudCall(name,...args){return new Promise((resolve,reject)=>{
+ if(!(window.google&&google.script&&google.script.run)){reject(Error('Bulut uchun botdagi Mini App’ni oching.'));return}
+ google.script.run.withSuccessHandler(resolve).withFailureHandler(e=>reject(Error(e.message||'Aloqa uzildi.')))[name](...args)
+})}
+function openRole(i){
+ selected=i;const r=roles[i],box=dialog(r.title);box.append(el('p',r.desc),el('small',r.tools));
+ const enter=el('button',inside===i?'Xonada':'Xonaga kirish →');enter.onclick=()=>{dlg.close();if(inside!==i)changeRoom(i)};box.append(el('p'),enter);compose(box,i);
+}
+function compose(box,focus){
+ const f=el('form'),label=el('label','Topshiriq'),input=el('textarea'),file=el('input'),note=el('p'),send=el('button','Yuborish');
+ input.required=true;input.maxLength=5000;input.placeholder='Maqsad va kerakli ma’lumotni yozing…';label.append(input);
+ file.type='file';file.accept='.txt,.md,.csv,text/plain,text/markdown,text/csv';note.className='muted';note.textContent='Ixtiyoriy matn fayli · jami 6000 baytgacha. Matn Gemini’ga yuboriladi.';
+ send.className='gold';f.append(label,file,note,send);box.append(f);
+ f.onsubmit=async e=>{e.preventDefault();send.disabled=true;try{
+  let text=input.value.trim();if(file.files[0]){if(file.files[0].size>6000)throw Error('Fayl juda katta.');text+='\n\nIlova:\n'+await file.files[0].text()}
+  if(!text||new TextEncoder().encode(text).length>6000)throw Error('Matn 6000 baytdan oshmasin.');
+  const id=await cloudCall('startCloudJob',text,focus);currentJob=id;try{localStorage.setItem('qishloq-current-job',id)}catch(_){}
+  dlg.close();$('mission').hidden=false;$('mission').scrollIntoView({behavior:'smooth'});startWatch();
+ }catch(err){note.textContent=err.message}finally{send.disabled=false}};
+}
+$('new').onclick=()=>{selected=-1;const b=dialog('Yangi vazifa');b.append(el('p','Agentlar vazifaga qarab tanlanadi.'));compose(b,-1)};
+roles.forEach((r,i)=>{const b=el('button');b.className='card';const sw=el('span');sw.className='swatch';sw.style.background=r.color;
+ const info=el('span');info.append(el('b',r.title),el('small',r.tools));b.append(sw,info);b.onclick=()=>openRole(i);$('list').append(b)});
 function changeRoom(i){if(transition)return;transition=true;$('fade').classList.add('on');setTimeout(()=>{inside=i;zoom=1;targetZoom=1;yaw=.65;pitch=.68;panX=panY=0;$('back').hidden=i<0;$('hint').textContent=i<0?'Uyni tanlang · surib aylantiring':roles[i].title+' · surib aylantiring';$('fade').classList.remove('on');setTimeout(()=>transition=false,200)},180)}
 $('back').onclick=()=>changeRoom(-1);
 document.querySelectorAll('[data-light]').forEach(b=>b.onclick=()=>{light=b.dataset.light;document.querySelectorAll('[data-light]').forEach(x=>x.classList.toggle('gold',x===b))});
@@ -81,9 +109,9 @@ block(x+2.65,3.25,z+.55,.43,.43,1,'#987450',i);
 block(x+1.55,.27,z+4.01,.92,.06,1.85,'#735338',i);
 for(const dx of [.35,2.9]){block(x+dx,1.05,z+4.02,.72,.06,1.0,light==='day'?'#7caaa7':'#ffdd83',i);block(x+dx+.34,1.05,z+4.09,.06,.04,1,'#8d7250',i)}
 block(x+4.01,1.05,z+1.45,.06,1.0,1.0,light==='day'?'#7caaa7':'#ffdd83',i);
-const t=phase*.8+i;human(x+2.7+Math.sin(t)*.45,z+4.9+Math.cos(t)*.13,.04,r.color,t);
+const t=phase*.8+i;if(!liveRoles.has(i))human(x+2.7+Math.sin(t)*.45,z+4.9+Math.cos(t)*.13,.04,r.color,t);
 activity(i,x+.3,z+4.6,phase+i,r.color,i);
-const active=working.get('cloud')?.role===i;
+const active=liveRoles.has(i);
 if(active){const h=.05+(Math.sin(phase*4)+1)*.035;plane(x-.45,z-.45,4.9,.14,h,'#ffe49a',i);plane(x-.45,z+4.3,4.9,.14,h,'#ffe49a',i);plane(x-.45,z-.45,.14,4.9,h,'#ffe49a',i);plane(x+4.3,z-.45,.14,4.9,h,'#ffe49a',i)}
 labels.push({p:[x+2,z+2,4.65],s:(active?'● ':'')+r.title,id:i})}
 function world(){
@@ -93,7 +121,7 @@ for(let x=0;x<32;x++)for(let z=0;z<32;z++){const path=(x>=9&&x<12)||(x>=19&&x<22
 for(let x=1;x<31;x++)for(let z=1;z<31;z++){if(rand(x+40,z)>.91&&!roles.some(r=>x>r.x-1&&x<r.x+6&&z>r.z-1&&z<r.z+7)&&!((x>=9&&x<12)||(x>=19&&x<22)||(z>=9&&z<12)||(z>=19&&z<22))&&!(x>16&&x<20&&z>16&&z<20))tree(x,z)}
 for(let k=0;k<6;k++){lamp(10.5,3+k*5);lamp(20.5,3+k*5)}
 plane(17.3,17.2,2.4,2.4,.025,'#508a90');plane(17.5,17.4,2,2,.04,'#76b7b2');block(18.25,.05,18.2,.45,.45,.6,'#a99d80');block(17.95,.65,17.9,1.05,1.05,.15,'#bfb294');block(18.42,.8,18.37,.13,.13,.5+Math.sin(phase*3)*.12,'#8acac8');
-roles.forEach(house)}
+roles.forEach(house);liveRoles.forEach(i=>walkAgent(i))}
 function room(i){const r=roles[i],t=phase;
 const edge=[[-.2,-.2],[8.2,-.2],[8.2,6.2],[-.2,6.2]];for(let k=0;k<4;k++){const a=edge[k],b=edge[(k+1)%4];face([[a[0],a[1],0],[b[0],b[1],0],[b[0],b[1],-.3],[a[0],a[1],-.3]],'#766044',-2)}
 for(let x=0;x<8;x++)for(let z=0;z<6;z++)plane(x,z,1,1,.015,(x+z)%2?'#c1a477':'#cbb082');
@@ -141,65 +169,59 @@ cv.addEventListener('wheel',e=>{e.preventDefault();zoomBy(e.deltaY<0?1.1:1/1.1)}
 $('reset').onclick=()=>{yaw=.65;pitch=.68;targetZoom=1;panX=panY=0};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dlg.open&&inside>=0)changeRoom(-1)});
 requestAnimationFrame(render);
-</script>
-<style>
-#mission{margin:0 0 12px;background:linear-gradient(120deg,#213c30,#182d25);padding:14px}
-.jobsteps{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:12px 0}
-.jobstep{padding:9px 5px;background:#172b23;border:1px solid #49614d;border-radius:10px;text-align:center;font-size:12px}
-.jobstep b{display:block;font-size:19px}.jobstep.live{border-color:#f0c573;color:#ffe19a;animation:pulse 1s infinite}.jobstep.done{border-color:#65ba91;color:#a6ebc4}
-.meter{height:6px;background:#14251f;border-radius:8px;overflow:hidden}.meter i{display:block;height:100%;width:0;background:#f0c573;transition:width .4s}
-#jobInfo{margin-top:8px}#jobReport pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.55 system-ui}
-@keyframes pulse{50%{background:#4b4328}}
-@media(max-width:600px){.jobsteps{grid-template-columns:repeat(3,1fr)}}
-</style>
-<script>
-const cloud=!!(window.google&&google.script&&google.script.run);
-let currentJob=null,timer=null;
-function cloudCall(name,...args){return new Promise((resolve,reject)=>google.script.run.withSuccessHandler(resolve).withFailureHandler(e=>reject(new Error(e.message||'Bulut bilan aloqa uzildi')))[name](...args))}
+
+function walkAgent(i){
+ const r=roles[i],z=r.z<9?10.5:20.5,x=r.x+2.7;
+ const path=[[x,r.z+4.9],[x,z],[14+i*.65,z],[14+i*.65,z+.65]];
+ const lengths=path.slice(1).map((p,k)=>Math.hypot(p[0]-path[k][0],p[1]-path[k][1]));
+ const total=lengths.reduce((a,b)=>a+b,0)||1;
+ const cycle=(phase*.19+i*.13)%2,dist=(cycle<1?cycle:2-cycle)*total;
+ let d=dist,px=x,pz=r.z+4.9;
+ for(let k=0;k<lengths.length;k++){
+  if(d<=lengths[k]||k===lengths.length-1){const u=Math.min(1,d/(lengths[k]||1));px=path[k][0]+(path[k+1][0]-path[k][0])*u;pz=path[k][1]+(path[k+1][1]-path[k][1])*u;break}
+  d-=lengths[k];
+ }
+ plane(px-.32,pz-.22,.64,.44,.035,'#647d56',i);
+ human(px,pz,.06,r.color,phase*8,true);
+}
+
+</script><script>
+let currentJob=null,timer=null,processing=false,lastPaint='';
 function paintJob(j){
-  $('jobStatus').textContent=({queued:'Navbatda',running:'Ishlamoqda',done:'Tayyor',failed:'Xatolik'})[j.status]||j.status;
-  $('jobSteps').replaceChildren();
-  roles.forEach((r,i)=>{const b=el('div');b.className='jobstep '+(i<j.results.length?'done':i===j.active&&j.status==='running'?'live':'');b.style.borderTopColor=r.color;b.append(el('b',i<j.results.length?'✓':String(i+1)),el('span',r.title));$('jobSteps').append(b)});
-  $('jobBar').style.width=(j.results.length/6*100)+'%';
-  $('jobInfo').textContent=j.error||j.notice||('Bajarildi '+j.results.length+'/6 · '+j.task);
-  $('jobReport').replaceChildren();
-  if(j.results.length){
-    const tabs=el('div');tabs.className='row';const page=el('div');
-    function view(kind){page.replaceChildren();if(kind===0){page.append(el('h3','Umumiy xulosa'),el('pre',j.results[j.results.length-1]))}
-      else if(kind===1){j.results.forEach((r,i)=>{page.append(el('h3',roles[i].title),el('pre',r))})}
-      else {page.append(el('h3','To‘liq hisobot'),el('pre','Topshiriq: '+j.task+'\\nBajarildi: '+j.results.length+'/6\\n\\n'+j.results.map((r,i)=>roles[i].title+'\\n'+r).join('\\n\\n')))}}
-    ['Xulosa','Bosqichlar','Hisobot'].forEach((s,i)=>{const b=el('button',s);b.onclick=()=>view(i);tabs.append(b)});
-    $('jobReport').append(tabs,page);view(j.status==='done'?0:1);
-  }
-  if(['done','failed'].includes(j.status))$('jobInfo').textContent=(j.status==='done'?'6/6 bosqich tugadi. ':'Ish to‘xtadi. ')+(j.pdfSent?'PDF botga yuborildi.':j.notifyError?'PDF yuborilmadi. Qayta uriniladi.':'PDF tayyorlanmoqda…')+(j.error?' '+j.error:'');
-  working.clear();if(j.status==='running')working.set('cloud',{role:j.active,start:performance.now()});
+ $('mission').hidden=false;$('jobStatus').textContent=({queued:'Navbatda',running:'Ishlamoqda',done:'Tayyor',failed:'Xatolik'})[j.status]||j.status;
+ liveRoles.clear();(j.active||[]).forEach(i=>liveRoles.add(i));
+ document.querySelectorAll('.card').forEach((b,i)=>b.classList.toggle('live',liveRoles.has(i)));
+ const plan=j.plan||[],done=j.done||[];$('jobBar').style.width=(plan.length?done.length/plan.length*100:0)+'%';
+ $('jobInfo').textContent=j.error||j.notice||(plan.length?done.length+'/'+plan.length+' agent':'Agentlar tanlanmoqda…')+
+  ' · '+j.calls+' so‘rov · '+j.tokens+' token'+(j.unknown?' · '+j.unknown+' hisob noma’lum':'')+
+  (j.pdfSent?' · PDF yuborildi':'');
+ const sig=JSON.stringify([plan,j.items,done,j.status,j.pdfSent]);if(sig===lastPaint)return;lastPaint=sig;
+ const box=$('jobReport');box.replaceChildren();
+ plan.forEach(x=>{const item=(j.items||[]).find(y=>y.role===x.role),a=item?.data,d=el('details');
+  d.append(el('summary',(done.includes(x.role)?'✓ ':liveRoles.has(x.role)?'● ':'○ ')+roles[x.role].title));
+  if(a){(a.tools||[]).forEach(t=>d.append(el('p','Vosita · '+t.name),el('pre',t.output)));if(a.answer)d.append(el('pre',a.answer))}
+  box.append(d);
+ });
 }
 async function watchJob(){
-  if(!currentJob||!cloud)return;
-  try{const j=await cloudCall('getCloudJob',currentJob);paintJob(j);if(['done','failed'].includes(j.status)&&j.notified){clearInterval(timer);timer=null;return}}
-  catch(e){$('jobInfo').textContent='Aloqa uzildi. Qayta tekshirilmoqda…'}
+ if(!currentJob)return;
+ try{const j=await cloudCall('getCloudJob',currentJob);paintJob(j);
+  if(j.notified){clearInterval(timer);timer=null;liveRoles.clear();return}
+  if(j.status==='queued'&&!processing){processing=true;cloudCall('processCloudJob',currentJob).catch(()=>{}).finally(()=>processing=false)}
+ }catch(e){$('jobInfo').textContent=e.message}
 }
-document.addEventListener('submit',async e=>{
-  if(!e.target.closest('#content')||!e.target.matches('form'))return;
-  e.preventDefault();e.stopImmediatePropagation();
-  const text=e.target.querySelector('textarea').value.trim();if(!text)return;
-  if(!cloud){alert('Bulutli ish uchun Telegram botidagi Mini App tugmasini oching.');return}
-  if(currentJob){try{const old=await cloudCall('getCloudJob',currentJob);if(['queued','running'].includes(old.status)){dlg.close();$('mission').scrollIntoView();return}}catch(_){}}
-  try{
-    const id=await cloudCall('startCloudJob',text,selected);currentJob=id;
-    try{localStorage.setItem('qishloq-current-job',id)}catch(_){}
-    dlg.close();$('mission').scrollIntoView({behavior:'smooth'});clearInterval(timer);
-    timer=setInterval(watchJob,2500);watchJob();
-    cloudCall('processCloudJob',id).then(watchJob).catch(watchJob);
-  }catch(e){alert('Topshiriq yuborilmadi: '+e.message)}
-},true);
-if(cloud){
-  $('apiBadge').textContent='Bulut · Gemini';
-  try{currentJob=localStorage.getItem('qishloq-current-job')}catch(_){}
-  if(currentJob){watchJob();timer=setInterval(watchJob,2500)}
-  $('tasks').onclick=()=>{if(currentJob){$('mission').scrollIntoView({behavior:'smooth'});watchJob()}else alert('Hozircha bulutli topshiriq yo‘q.')};
-}else{
-  $('apiBadge').textContent='3D ko‘rish';
-}
-roles.forEach((r,i)=>{const b=el('div');b.className='jobstep';b.style.borderTopColor=r.color;b.append(el('b',String(i+1)),el('span',r.title));$('jobSteps').append(b)});
+function startWatch(){clearInterval(timer);lastPaint='';watchJob();timer=setInterval(watchJob,3500)}
+try{currentJob=localStorage.getItem('qishloq-current-job')}catch(_){}if(currentJob)startWatch();
+$('usage').onclick=async()=>{const b=dialog('Gemini sarfi');b.append(el('p','Yuklanmoqda…'));try{
+ const u=await cloudCall('usageView');b.replaceChildren();
+ [['hour','Soat'],['day','Kun'],['month','Oy']].forEach(([k,n])=>{const x=u[k],r=el('div');r.className='usageRow';
+  r.append(el('b',n+' · '+x.requests+'/'+x.limit+' so‘rov'),el('p',x.total+' token · kirish '+x.input+' · chiqish '+x.output),
+    el('small',x.unknown+' so‘rovda token noma’lum'+(u.pricing?' · taxmin $'+x.usd.toFixed(5):'')));b.append(r)});
+ b.append(el('p',u.pricing?'Narx sozlangan tarif bo‘yicha taxmin.':'Narx uchun tarif sozlanmagan.'));
+ }catch(e){b.replaceChildren(el('p',e.message))}};
+$('history').onclick=async()=>{const b=dialog('Ishlar tarixi');b.append(el('p','Yuklanmoqda…'));try{
+ const a=await cloudCall('getJobHistory');b.replaceChildren();if(!a.length)b.append(el('p','Hozircha ish yo‘q.'));
+ a.forEach(j=>{const r=el('div');r.className='usageRow';const btn=el('button','Ko‘rish');btn.onclick=()=>{
+ currentJob=j.id;dlg.close();startWatch();$('mission').scrollIntoView()};r.append(el('p',j.task),el('small',j.status+' · '+j.calls+' so‘rov · '+j.tokens+' token '),btn);b.append(r)});
+ }catch(e){b.replaceChildren(el('p',e.message))}};
 </script></body></html>
