@@ -11,7 +11,7 @@ const PAGE = 'https://raw.githubusercontent.com/lazizbekakmalov01-hash/qishloq-3
 function store(){return PropertiesService.getScriptProperties()}
 function config(){
   const p=store().getProperties();
-  if(!p.TELEGRAM_BOT_TOKEN||!p.GEMINI_API_KEY||!p.OWNER_CHAT_ID) throw new Error('Bot, Gemini va OWNER_CHAT_ID sozlamalari kerak.');
+  if(!p.TELEGRAM_BOT_TOKEN||!p.GEMINI_API_KEY||!p.OWNER_CHAT_ID||!p.APP_URL) throw new Error('Bot, Gemini, OWNER_CHAT_ID va APP_URL sozlamalari kerak.');
   return p;
 }
 function doGet(){
@@ -31,6 +31,29 @@ function sendToOwner(text,p){
   const chars=Array.from(text);
   for(let i=0;i<chars.length;i+=1700) tg('sendMessage',{chat_id:p.OWNER_CHAT_ID,text:chars.slice(i,i+1700).join('')},p);
 }
+function createReport(id,j){
+  const doc=DocumentApp.create('Qishloq hisobot '+id.slice(0,8));
+  const body=doc.getBody();
+  body.appendParagraph('Qishloq 3D — topshiriq hisoboti').setHeading(DocumentApp.ParagraphHeading.TITLE);
+  body.appendParagraph('Sana: '+Utilities.formatDate(new Date(),'UTC','yyyy-MM-dd HH:mm')+' UTC');
+  body.appendParagraph('Topshiriq').setHeading(DocumentApp.ParagraphHeading.HEADING1);
+  body.appendParagraph(j.task);
+  body.appendParagraph('Holat: '+(j.status==='done'?'Tayyor':'Xatolik')+' · '+j.count+'/6 bosqich');
+  if(j.error) body.appendParagraph('Cheklov: '+j.error);
+  for(let i=0;i<j.count;i++){
+    body.appendParagraph((i+1)+'. '+STAGES[i][0]).setHeading(DocumentApp.ParagraphHeading.HEADING1);
+    body.appendParagraph(result(id,i));
+  }
+  doc.saveAndClose();
+  return doc.getId();
+}
+function sendReportPdf(docId,id,p){
+  const pdf=DriveApp.getFileById(docId).getAs(MimeType.PDF).setName('Qishloq-hisobot-'+id.slice(0,8)+'.pdf');
+  const r=UrlFetchApp.fetch('https://api.telegram.org/bot'+p.TELEGRAM_BOT_TOKEN+'/sendDocument',{
+    method:'post',payload:{chat_id:p.OWNER_CHAT_ID,document:pdf,caption:'Qishloq 3D — topshiriq hisoboti'},muteHttpExceptions:true
+  });
+  if(!JSON.parse(r.getContentText()).ok) throw new Error('PDF yuborilmadi. Telegram kodi '+r.getResponseCode());
+}
 function setup(){
   const p=config();tg('getMe',{},p);
   if(!ScriptApp.getProjectTriggers().some(t=>t.getHandlerFunction()==='pollBot'))
@@ -46,7 +69,7 @@ function result(id,i){return store().getProperty('RESULT_'+id+'_'+i)||''}
 function getCloudJob(id){
   const j=meta(id),results=[];
   for(let i=0;i<j.count;i++) results.push(result(id,i));
-  return {task:j.task,status:j.status,active:j.count,results:results,error:j.error||'',notified:!!j.notified};
+  return {task:j.task,status:j.status,active:j.count,results:results,error:j.error||'',notified:!!j.notified,pdfSent:!!j.pdfSent,notifyError:j.notifyError||''};
 }
 function startCloudJob(text,focus){
   if(typeof text!=='string'||!text.trim()||Utilities.newBlob(text).getBytes().length>6000)
@@ -106,14 +129,23 @@ function processCloudJob(id){
   notifyJob(id,p);
 }
 function notifyJob(id,p){
-  const j=meta(id);
-  if(j.notified||!['done','failed'].includes(j.status))return;
-  const lines=['Qishloq 3D · Hisobot','Topshiriq: '+j.task,'Bajarildi: '+j.count+'/6',j.error||''];
-  for(let i=0;i<j.count;i++)lines.push(STAGES[i][0]+'\n'+result(id,i));
-  sendToOwner(lines.join('\n\n'),p);
-  j.notified=true;put(id,j);
+  const lock=LockService.getScriptLock();lock.waitLock(10000);
+  let j;
+  try{
+    j=meta(id);
+    if(j.notified||!['done','failed'].includes(j.status)||j.notifyLease>Date.now())return;
+    j.notifyLease=Date.now()+7*60*1000;put(id,j);
+  }finally{lock.releaseLock()}
+  try{
+    if(!j.docId){j.docId=createReport(id,j);put(id,j)}
+    if(!j.pdfSent){sendReportPdf(j.docId,id,p);j.pdfSent=true;put(id,j)}
+    j.notified=true;j.notifyError='';
+  }catch(e){j.notifyError=String(e.message||'Hisobot yuborilmadi.').slice(0,200)}
+  finally{j.notifyLease=0;put(id,j)}
 }
 function pollBot(){
+  const settings=store().getProperties();
+  if(!settings.TELEGRAM_BOT_TOKEN||!settings.GEMINI_API_KEY||!settings.OWNER_CHAT_ID||!settings.APP_URL)return;
   const p=config(),lock=LockService.getScriptLock();
   if(!lock.tryLock(1000))return;
   try{

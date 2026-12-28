@@ -2,6 +2,12 @@
 <html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Qishloq 3D</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#14251f;color:#f4eddb;font:15px system-ui,sans-serif}button,textarea,select{font:inherit}button{cursor:pointer;color:inherit;border:1px solid #526957;background:#294437;border-radius:10px;padding:9px 13px}button:hover{background:#385846}button:focus-visible,textarea:focus-visible{outline:2px solid #f4c773;outline-offset:2px}.gold{background:#f0c573;color:#33270f;font-weight:700}.shell{max-width:1700px;margin:auto;padding:12px}.top,.bar,.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.top{justify-content:space-between;margin-bottom:12px}h1,h2,h3,p{margin:0}h1{font-size:25px;letter-spacing:-.04em}.muted{color:#b8c9b9;font-size:13px}.badge{background:#263d30;border:1px solid #49614d;border-radius:20px;padding:5px 10px;font-size:12px}.stage{position:relative;border:1px solid #586d56;border-radius:18px;overflow:hidden;background:#91b297}canvas{display:block;width:100%;height:clamp(360px,69vh,850px);touch-action:none;cursor:grab}.hud{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}.hud>*{pointer-events:auto}.hint{background:#172b24dc;padding:7px 12px;border-radius:18px;font-size:12px}.tools{position:absolute;bottom:10px;right:10px;display:flex;gap:5px}.bar{margin:10px 0;justify-content:space-between}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:8px;margin-top:9px}.card{text-align:left;display:flex;gap:8px;align-items:center;background:#20372c}.swatch{width:12px;height:32px;border-radius:5px;flex:none}.card small{display:block;color:#b5c8b7;font-size:11px}.card b{font-size:14px}dialog{color:#f4eddb;background:#20372c;border:1px solid #5b745f;border-radius:18px;width:min(500px,calc(100% - 24px));max-height:90dvh;padding:18px}dialog::backdrop{background:#09150eb5}.between{display:flex;justify-content:space-between;align-items:center;gap:8px}textarea{display:block;width:100%;min-height:80px;background:#12261c;border:1px solid #526957;color:inherit;border-radius:10px;padding:10px;margin:8px 0}dialog p{margin:8px 0;line-height:1.45}.task{border:1px solid #49614d;border-radius:10px;padding:10px;margin-top:8px;overflow-wrap:anywhere}.task button{padding:5px 8px;font-size:12px}.section{margin-top:18px}.note{margin:12px 0;color:#b8c9b9;font-size:12px}.fade{position:absolute;inset:0;background:#16271f;opacity:0;pointer-events:none;transition:opacity .18s}.fade.on{opacity:1}@media(max-width:600px){.shell{padding:8px}h1{font-size:20px}canvas{height:51vh;min-height:310px}.grid{grid-template-columns:1fr 1fr}.card{padding:8px}.hint{font-size:10px}.tools button{padding:6px 9px}}
+.shell{padding:8px}.top{margin-bottom:7px}h1{font-size:19px}h2{font-size:17px}
+.stage canvas{height:clamp(220px,42vh,420px);min-height:0}.bar{margin:6px 0}
+button{padding:7px 10px}.section{margin-top:10px}.grid{gap:5px;margin-top:6px}
+.card{padding:7px}#mission{padding:8px;margin-bottom:7px}.jobsteps{gap:4px;margin:6px 0}
+.jobstep{padding:4px 2px}.jobstep b{font-size:15px}
+@media(max-width:600px){.stage canvas{height:36vh;min-height:190px}.muted,.note{font-size:11px}.card small{font-size:10px}}
 </style></head><body><main class="shell">
 <header class="top"><div><h1>🏡 Qishloq 3D</h1><p class="muted">Ustaxonalar va ish jarayonlari</p></div><div class="row"><span class="badge" id="total">0 vazifa</span><span class="badge" id="apiBadge">Brauzer · demo</span><button id="tasks">Vazifalar</button></div></header>
 <section id="mission" class="task" aria-live="polite"><div class="between"><h2>Olti bosqichli ish</h2><span id="jobStatus" class="badge">Kutmoqda</span></div><div id="jobSteps" class="jobsteps"></div><div class="meter"><i id="jobBar"></i></div><p id="jobInfo" class="muted">Topshiriqni istalgan ustaxonadan boshlang.</p><div id="jobReport"></div></section>
@@ -165,12 +171,12 @@ function paintJob(j){
     ['Xulosa','Bosqichlar','Hisobot'].forEach((s,i)=>{const b=el('button',s);b.onclick=()=>view(i);tabs.append(b)});
     $('jobReport').append(tabs,page);view(j.status==='done'?0:1);
   }
-  if(j.status==='done')$('jobInfo').textContent='6/6 bosqich tugadi. '+(j.notified?'Hisobot botga yuborildi.':'Botga yuborish tasdiqlanmadi.');
+  if(['done','failed'].includes(j.status))$('jobInfo').textContent=(j.status==='done'?'6/6 bosqich tugadi. ':'Ish to‘xtadi. ')+(j.pdfSent?'PDF botga yuborildi.':j.notifyError?'PDF yuborilmadi. Qayta uriniladi.':'PDF tayyorlanmoqda…')+(j.error?' '+j.error:'');
   working.clear();if(j.status==='running')working.set('cloud',{role:j.active,start:performance.now()});
 }
 async function watchJob(){
   if(!currentJob||!cloud)return;
-  try{const j=await cloudCall('getCloudJob',currentJob);paintJob(j);if(['done','failed'].includes(j.status)){clearInterval(timer);timer=null;return}}
+  try{const j=await cloudCall('getCloudJob',currentJob);paintJob(j);if(['done','failed'].includes(j.status)&&j.notified){clearInterval(timer);timer=null;return}}
   catch(e){$('jobInfo').textContent='Aloqa uzildi. Qayta tekshirilmoqda…'}
 }
 document.addEventListener('submit',async e=>{
