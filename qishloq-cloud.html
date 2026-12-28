@@ -147,7 +147,7 @@ let scale=1,cy=0,cx=0,cz=0,hy=0,cos=1,sin=0,sp=1,cp=1;
 function project(v){const x=v[0]-cx,z=v[1]-cz,y=v[2]-hy,rx=x*cos-z*sin,dep=x*sin+z*cos;return [W/2+panX+rx*scale,cy+panY+(dep*sp-y*cp)*scale,dep*cp+y*sp]}
 function contains(p,x,y){let yes=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])yes=!yes}return yes}
 let last=0;
-function render(ms){requestAnimationFrame(render);const dt=Math.min(.05,(ms-last)/1000||0);last=ms;if(moving)phase+=dt;zoom+=(targetZoom-zoom)*Math.min(1,dt*12);
+function render(ms){requestAnimationFrame(render);if(ms-last<32)return;const dt=Math.min(.05,(ms-last)/1000||0);last=ms;if(moving)phase+=dt;zoom+=(targetZoom-zoom)*Math.min(1,dt*12);
 cos=Math.cos(yaw);sin=Math.sin(yaw);sp=Math.sin(pitch);cp=Math.cos(pitch);
 const roomMode=inside>=0;cx=roomMode?4:16;cz=roomMode?3:16;hy=roomMode?1:0;
 scale=(roomMode?Math.min(W/15,H/11):Math.min(W/49,H/32))*zoom;cy=H*(roomMode?.55:.53);
@@ -194,12 +194,13 @@ function paintJob(j){
  const plan=j.plan||[],done=j.done||[];$('jobBar').style.width=(plan.length?done.length/plan.length*100:0)+'%';
  $('jobInfo').textContent=j.error||j.notice||(plan.length?done.length+'/'+plan.length+' agent':'Agentlar tanlanmoqda…')+
   ' · '+j.calls+' so‘rov · '+j.tokens+' token'+(j.unknown?' · '+j.unknown+' hisob noma’lum':'')+
-  (j.pdfSent?' · PDF yuborildi':'');
+  (j.pdfSent?' · PDF yuborildi':j.notifyError?' · PDF: '+j.notifyError:j.status==='done'?' · PDF tayyorlanmoqda':'')+
+  ' · '+Math.round(j.elapsed/1000)+' s';
  const sig=JSON.stringify([plan,j.items,done,j.status,j.pdfSent]);if(sig===lastPaint)return;lastPaint=sig;
- const box=$('jobReport');box.replaceChildren();
+ const box=$('jobReport');box.replaceChildren();if(j.reason)box.append(el('p','Tanlov sababi · '+j.reason));
  plan.forEach(x=>{const item=(j.items||[]).find(y=>y.role===x.role),a=item?.data,d=el('details');
   d.append(el('summary',(done.includes(x.role)?'✓ ':liveRoles.has(x.role)?'● ':'○ ')+roles[x.role].title));
-  if(a){(a.tools||[]).forEach(t=>d.append(el('p','Vosita · '+t.name),el('pre',t.output)));if(a.answer)d.append(el('pre',a.answer))}
+  if(a){(a.tools||[]).forEach(t=>d.append(el('p','Vosita · '+t.name+' · '+((t.ms||0)/1000).toFixed(2)+' s'),el('small','Kirish'),el('pre',t.input),el('small','Natija'),el('pre',t.output)));if(a.answer)d.append(el('pre',a.answer))}
   box.append(d);
  });
 }
@@ -217,11 +218,11 @@ $('usage').onclick=async()=>{const b=dialog('Gemini sarfi');b.append(el('p','Yuk
  [['hour','Soat'],['day','Kun'],['month','Oy']].forEach(([k,n])=>{const x=u[k],r=el('div');r.className='usageRow';
   r.append(el('b',n+' · '+x.requests+'/'+x.limit+' so‘rov'),el('p',x.total+' token · kirish '+x.input+' · chiqish '+x.output),
     el('small',x.unknown+' so‘rovda token noma’lum'+(u.pricing?' · taxmin $'+x.usd.toFixed(5):'')));b.append(r)});
- b.append(el('p',u.pricing?'Narx sozlangan tarif bo‘yicha taxmin.':'Narx uchun tarif sozlanmagan.'));
+ b.append(el('p','Model · '+u.model+' · agent javobi chegarasi '+u.maxOutput+' token'),el('p',u.search?'Internet qidiruvi yoqilgan.':'Internet qidiruvi o‘chiq.'),el('p',u.pricing?'Narx sozlangan tarif bo‘yicha taxmin.':'Narx uchun tarif sozlanmagan.'));
  }catch(e){b.replaceChildren(el('p',e.message))}};
 $('history').onclick=async()=>{const b=dialog('Ishlar tarixi');b.append(el('p','Yuklanmoqda…'));try{
  const a=await cloudCall('getJobHistory');b.replaceChildren();if(!a.length)b.append(el('p','Hozircha ish yo‘q.'));
  a.forEach(j=>{const r=el('div');r.className='usageRow';const btn=el('button','Ko‘rish');btn.onclick=()=>{
- currentJob=j.id;dlg.close();startWatch();$('mission').scrollIntoView()};r.append(el('p',j.task),el('small',j.status+' · '+j.calls+' so‘rov · '+j.tokens+' token '),btn);b.append(r)});
+ currentJob=j.id;try{localStorage.setItem('qishloq-current-job',j.id)}catch(_){}dlg.close();startWatch();$('mission').scrollIntoView()};r.append(el('p',j.task),el('small',j.status+' · '+j.calls+' so‘rov · '+j.tokens+' token '),btn);b.append(r)});
  }catch(e){b.replaceChildren(el('p',e.message))}};
 </script></body></html>
